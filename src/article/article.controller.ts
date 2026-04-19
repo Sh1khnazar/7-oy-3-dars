@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { JwtGuard, type AuthRequest } from '../auth/jwt.guard';
 import { ArticleService } from './article.service';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { UpdateArticleDto } from './dto/update-article.dto';
@@ -8,8 +19,9 @@ export class ArticleController {
   constructor(private readonly articleService: ArticleService) {}
 
   @Post()
-  create(@Body() createArticleDto: CreateArticleDto) {
-    return this.articleService.create(createArticleDto);
+  @UseGuards(JwtGuard)
+  create(@Body() dto: CreateArticleDto, @Req() req: AuthRequest) {
+    return this.articleService.create(dto, req.user.id);
   }
 
   @Get()
@@ -23,12 +35,18 @@ export class ArticleController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateArticleDto: UpdateArticleDto) {
-    return this.articleService.update(+id, updateArticleDto);
+  @UseGuards(JwtGuard)
+  update(
+    @Param('id') id: string,
+    @Body() updateArticleDto: UpdateArticleDto,
+    @Req() req: AuthRequest,
+  ) {
+    return this.articleService.update(+id, updateArticleDto, req.user.id);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.articleService.remove(+id);
+  @UseGuards(JwtGuard)
+  remove(@Param('id') id: string, @Req() req: AuthRequest) {
+    return this.articleService.remove(+id, req.user.id);
   }
 }
